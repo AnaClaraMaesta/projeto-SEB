@@ -147,7 +147,7 @@
             <table>
                 <tr>
                     <td class="numero">Nº {{ str_pad($emprestimo->id, 6, '0', STR_PAD_LEFT) }}</td>
-                    <td class="emissao">Emitida em {{ now()->format('d/m/Y \à\s H:i') }}</td>
+                    <td class="emissao">Emitida em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y \à\s H:i') }}</td>
                 </tr>
             </table>
         </div>
@@ -177,12 +177,18 @@
             </tr>
             <tr>
                 <th>Data do empréstimo</th>
-                <td>{{ $emprestimo->data_emprestimo?->format('d/m/Y') ?? '-' }}</td>
+                <td>{{ $emprestimo->data_emprestimo?->timezone('America/Sao_Paulo')->format('d/m/Y') ?? '-' }}</td>
             </tr>
             <tr>
-                <th>Data de devolução</th>
-                <td class="destaque">{{ $emprestimo->data_devolucao_prevista?->format('d/m/Y') ?? '-' }}</td>
+                <th>Devolução prevista</th>
+                <td class="destaque">{{ $emprestimo->data_devolucao_prevista?->timezone('America/Sao_Paulo')->format('d/m/Y') ?? '-' }}</td>
             </tr>
+            @if ($emprestimo->data_devolucao)
+                <tr>
+                    <th>Devolvido em</th>
+                    <td>{{ $emprestimo->data_devolucao->timezone('America/Sao_Paulo')->format('d/m/Y') }}</td>
+                </tr>
+            @endif
         </table>
 
         <p class="aviso">
@@ -203,7 +209,7 @@
     </div>
 
     <div class="rodape">
-        Documento gerado pelo SEB em {{ now()->format('d/m/Y \à\s H:i') }}.
+        Documento gerado pelo SEB em {{ now()->timezone('America/Sao_Paulo')->format('d/m/Y \à\s H:i') }}.
     </div>
 
 </body>

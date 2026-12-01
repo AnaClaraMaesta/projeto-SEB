@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('turma_id')->nullable()->constrained('turmas')->cascadeOnDelete();
             $table->string('nome', 255);
-            $table->string('telefone', 11);
+            $table->string('contato', 255);
             $table->foreignId('livro_id')->nullable()->constrained('livros')->nullOnDelete();
             $table->date('data_emprestimo')->nullable();
             $table->date('data_devolucao')->nullable();

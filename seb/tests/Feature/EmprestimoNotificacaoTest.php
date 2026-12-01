@@ -40,7 +40,7 @@ class EmprestimoNotificacaoTest extends TestCase
 
         $aluno = $turma->alunos()->create([
             'nome' => 'Aluno Notificação',
-            'telefone' => '11999999999',
+            'contato' => '11999999999',
         ]);
 
         $livro = Livro::create([

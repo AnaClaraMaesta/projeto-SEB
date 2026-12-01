@@ -64,7 +64,8 @@ class Emprestimo extends Model
 
     public function aluno(): BelongsTo
     {
-        return $this->belongsTo(Aluno::class);
+        // Mantém o histórico visível mesmo que o aluno tenha sido removido (soft delete).
+        return $this->belongsTo(Aluno::class)->withTrashed();
     }
 
     public function livro(): BelongsTo

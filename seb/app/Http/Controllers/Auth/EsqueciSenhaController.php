@@ -16,7 +16,7 @@ class EsqueciSenhaController extends Controller
     public function enviarLinkResetEmail(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'email' => 'required|email:strict',
         ], [
             'email.required' => 'O campo de e-mail é obrigatório.',
             'email.email' => 'Digite um formato de e-mail válido.',

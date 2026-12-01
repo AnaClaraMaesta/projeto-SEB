@@ -39,7 +39,7 @@ class EmprestimoDevolvido extends Notification
         $mensagem = (new MailMessage)
             ->subject('Devolução registrada')
             ->greeting('Olá, '.$notifiable->name.'!')
-            ->line("A devolução do livro \"{$livro}\" do aluno {$aluno} foi registrada em ".$devolucao?->format('d/m/Y').'.')
+            ->line("A devolução do livro \"{$livro}\" do aluno {$aluno} foi registrada em ".($devolucao?->format('d/m/Y') ?? '-').'.')
             ->line('O exemplar já está disponível novamente no acervo.');
 
         if ($prevista && $devolucao && $prevista->lt($devolucao)) {

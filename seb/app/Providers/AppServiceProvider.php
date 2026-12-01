@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Models\Aluno;
 use App\Models\Livro;
-use App\Models\Professor;
 use App\Models\Turma;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
@@ -34,13 +33,10 @@ class AppServiceProvider extends ServiceProvider
                 ? Aluno::with('turma')->orderBy('nome')->get()
                 : collect());
 
-            $view->with('professoresNav', Auth::check()
-                ? Professor::orderBy('nome')->get()
-                : collect());
-
-            // Apenas livros que podem ser emprestados (o último exemplar fica na biblioteca).
+            // Apenas livros com exemplar disponível: o estoque pode chegar a 0,
+            // mas nunca fica negativo.
             $view->with('livrosNav', Auth::check()
-                ? Livro::where('estoque', '>', 1)->orderBy('titulo')->get()
+                ? Livro::where('estoque', '>', 0)->orderBy('titulo')->get()
                 : collect());
         });
     }

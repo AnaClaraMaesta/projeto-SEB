@@ -42,9 +42,9 @@ class EmprestimoPeriodoTest extends TestCase
             'estoque' => 5,
         ]);
 
-        $inicio = $turma->alunos()->create(['nome' => 'Aluno Início', 'telefone' => '11999999991']);
-        $meio = $turma->alunos()->create(['nome' => 'Aluno Meio', 'telefone' => '11999999992']);
-        $fim = $turma->alunos()->create(['nome' => 'Aluno Fim', 'telefone' => '11999999993']);
+        $inicio = $turma->alunos()->create(['nome' => 'Aluno Início', 'contato' => '11999999991']);
+        $meio = $turma->alunos()->create(['nome' => 'Aluno Meio', 'contato' => '11999999992']);
+        $fim = $turma->alunos()->create(['nome' => 'Aluno Fim', 'contato' => '11999999993']);
 
         return [$turma, [
             'inicio' => Emprestimo::create([

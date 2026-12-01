@@ -41,6 +41,45 @@ php artisan boost:install
 
 Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
+## Armazenamento de imagens (Supabase Storage)
+
+As fotos de perfil (`users.foto_url`) e as capas de livros (`livros.capa_url`)
+guardam apenas o caminho relativo do arquivo; a imagem em si fica no disco
+configurado em `filesystems.uploads`.
+
+- **Desenvolvimento e testes:** sem as variáveis `SUPABASE_STORAGE_*`, o disco
+  usado é o `public` local (`storage/app/public`). Rode uma vez:
+  `php artisan storage:link`.
+- **Produção:** defina as variáveis abaixo para usar o Supabase Storage.
+
+### Configuração no Supabase
+
+1. Crie um bucket **público** (ex.: `seb-uploads`) em Storage.
+2. Em **Project Settings → Storage → S3 Connection**, gere as credenciais.
+3. Preencha o `.env`:
+
+```dotenv
+UPLOADS_DISK=supabase
+
+SUPABASE_STORAGE_KEY=...
+SUPABASE_STORAGE_SECRET=...
+SUPABASE_STORAGE_REGION=us-east-1
+SUPABASE_STORAGE_BUCKET=seb-uploads
+SUPABASE_STORAGE_ENDPOINT=https://<project-ref>.supabase.co/storage/v1/s3
+# Opcional; se omitida, é derivada do endpoint:
+SUPABASE_STORAGE_URL=https://<project-ref>.supabase.co/storage/v1/object/public/seb-uploads
+```
+
+`UPLOADS_DISK` é opcional: quando `SUPABASE_STORAGE_BUCKET` está definido, o
+disco `supabase` é usado automaticamente. O bucket precisa ser público para que
+as URLs geradas por `Storage::url()` funcionem sem assinatura.
+
+As imagens são gravadas em `fotos/` e `capas/` com nomes aleatórios. Ao trocar
+ou excluir um registro, o arquivo antigo é removido do storage. Valores antigos
+que já eram URLs completas (`https://...`) continuam funcionando. O upload
+aceita JPG, PNG e WebP de até 2 MB (limite alinhado ao `upload_max_filesize`
+do container).
+
 ## Contributing
 
 Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).

@@ -1,7 +1,7 @@
 @extends('emprestimo.emprestimoPage')
 @section('index')
 
-    <div class="bg-[#e6eaf0] text-black min-h-screen p-3 dark:bg-[#24272b] dark:text-white">
+    <div x-data class="bg-[#e6eaf0] text-black min-h-screen p-3 dark:bg-[#24272b] dark:text-white">
         <div class="m-3 gap-2 flex justify-between">
             <div class="justify-start">
                 <a href="{{ route('turma.index') }}" class="m-3 inline-block text-sm text-gray-500 dark:text-gray-400 hover:underline">
@@ -11,22 +11,27 @@
         </div>
 
         <div class="m-3 flex flex-wrap gap-2 justify-between">
-            <div class="justify-start">
+            <div class="flex flex-wrap justify-start gap-2">
 
                 <button type="button"
-                @click="$dispatch('abrir-add-emprestimo')"
-                class="cursor-pointer text-white bg-[#3D2F2F] hover:bg-[#2F3D3D] px-4 py-2 rounded-md whitespace-nowrap">
-                + Novo Empréstimo
-            </button>
+                    @click="$dispatch('abrir-add-emprestimo')"
+                    class="cursor-pointer text-white bg-[#3D2F2F] hover:bg-[#2F3D3D] px-4 py-2 rounded-md whitespace-nowrap">
+                    + Novo Empréstimo
+                </button>
 
-            @if ($devolvidos > 0)
-                <button type="button"
+                <a href="{{ route('emprestimo.pdf', array_filter(['data_inicio' => $dataInicio, 'data_fim' => $dataFim])) }}"
+                    class="cursor-pointer text-white bg-[#3D2F2F] hover:bg-[#2F3D3D] px-4 py-2 rounded-md whitespace-nowrap inline-flex items-center">
+                    Emitir relatório
+                </a>
+
+                @if ($devolvidos > 0)
+                    <button type="button"
                         @click="$dispatch('abrir-excluir-historico', { total: {{ $devolvidos }} })"
                         class="cursor-pointer text-white bg-red-600 hover:bg-red-700 px-4 py-2 rounded-md whitespace-nowrap">
-                    Excluir histórico ({{ $devolvidos }})
-                </button>
-            @endif
-        </div>
+                        Excluir histórico ({{ $devolvidos }})
+                    </button>
+                @endif
+            </div>
 
 
             <div class="justify-end w-full sm:w-auto">
@@ -65,15 +70,15 @@
         @endif
 
         <div class="overflow-x-auto m-3 shadow-lg rounded-lg">
-            <table class="w-full text-sm text-left">
+            <table class="w-full min-w-[640px] text-sm text-left">
                 <thead class="bg-[#3D2F2F] text-white text-xs uppercase tracking-wide">
                     <tr>
                         <th class="px-4 py-3">Estudante</th>
-                        <th class="px-4 py-3">Turma</th>
+                        <th class="hidden px-4 py-3 md:table-cell">Turma</th>
                         <th class="px-4 py-3">Livro</th>
-                        <th class="px-4 py-3">Empréstimo</th>
+                        <th class="hidden px-4 py-3 lg:table-cell">Empréstimo</th>
                         <th class="px-4 py-3">Previsão</th>
-                        <th class="px-4 py-3">Devolução</th>
+                        <th class="hidden px-4 py-3 lg:table-cell">Devolução</th>
                         <th class="px-4 py-3 text-center">Status</th>
                         <th class="px-4 py-3 text-center">Ações</th>
                     </tr>
@@ -83,11 +88,11 @@
                     @forelse($emprestimo as $registro)
                     <tr class="bg-white dark:bg-[#3a3d41] hover:bg-[#e6eaf0] dark:hover:bg-[#52565b]">
                         <td class="px-4 py-3 font-medium">{{ $registro->aluno?->nome ?? '-' }}</td>
-                        <td class="px-4 py-3 font-medium">{{ $registro->aluno?->turma?->nome_turma ?? '-' }}</td>
+                        <td class="hidden px-4 py-3 font-medium md:table-cell">{{ $registro->aluno?->turma?->nome_turma ?? '-' }}</td>
                         <td class="px-4 py-3">{{ $registro->livro?->titulo ?? '-' }}</td>
-                        <td class="px-4 py-3">{{ $registro->data_emprestimo?->format('d/m/Y') ?? '-' }}</td>
+                        <td class="hidden px-4 py-3 lg:table-cell">{{ $registro->data_emprestimo?->format('d/m/Y') ?? '-' }}</td>
                         <td class="px-4 py-3">{{ $registro->data_devolucao_prevista?->format('d/m/Y') ?? '-' }}</td>
-                        <td class="px-4 py-3">{{ $registro->data_devolucao?->format('d/m/Y') ?? '-' }}</td>
+                        <td class="hidden px-4 py-3 lg:table-cell">{{ $registro->data_devolucao?->format('d/m/Y') ?? '-' }}</td>
                         <td class="px-4 py-3 text-center">
                             @if ($registro->status === 'No prazo')
                                 <span class="inline-block rounded-full bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/40 px-3 py-0.5 text-xs font-medium">Empréstimo ativo</span>
@@ -157,7 +162,7 @@
             </table>
         </div>
 
-        <div class="m-3">
+        <div class="m-3 overflow-x-auto">
             {{ $emprestimo->links() }}
         </div>
 
@@ -175,7 +180,7 @@
             x-transition:leave="transition ease-in duration-300"
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 translate-y-4"
-            class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3
+            class="fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3
                    rounded-lg border border-green-500 bg-green-500/10 backdrop-blur
                    px-5 py-3 shadow-lg text-sm text-green-600 dark:text-green-400"
             role="status"
@@ -197,7 +202,7 @@
             x-transition:leave="transition ease-in duration-300"
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 translate-y-4"
-            class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3
+            class="fixed bottom-4 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center gap-3
                    rounded-lg border border-red-500 bg-red-500/10 backdrop-blur
                    px-5 py-3 shadow-lg text-sm text-red-600 dark:text-red-400"
             role="alert"
@@ -260,37 +265,35 @@
             color: #fff;
         }
 
-        @media (prefers-color-scheme: dark) {
-            .flatpickr-calendar {
-                background: #3a3d41;
-                box-shadow: 0 12px 24px rgba(0, 0, 0, .45);
-            }
+        .dark .flatpickr-calendar {
+            background: #3a3d41;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, .45);
+        }
 
-            .flatpickr-months .flatpickr-month,
-            .flatpickr-current-month .flatpickr-monthDropdown-months,
-            .flatpickr-current-month input.cur-year,
-            .flatpickr-weekdays,
-            span.flatpickr-weekday,
-            .flatpickr-day {
-                color: #e5e7eb;
-                fill: #e5e7eb;
-            }
+        .dark .flatpickr-months .flatpickr-month,
+        .dark .flatpickr-current-month .flatpickr-monthDropdown-months,
+        .dark .flatpickr-current-month input.cur-year,
+        .dark .flatpickr-weekdays,
+        .dark span.flatpickr-weekday,
+        .dark .flatpickr-day {
+            color: #e5e7eb;
+            fill: #e5e7eb;
+        }
 
-            .flatpickr-day:hover {
-                background: #52565b;
-                border-color: #52565b;
-            }
+        .dark .flatpickr-day:hover {
+            background: #52565b;
+            border-color: #52565b;
+        }
 
-            .flatpickr-day.prevMonthDay,
-            .flatpickr-day.nextMonthDay {
-                color: #8b9096;
-            }
+        .dark .flatpickr-day.prevMonthDay,
+        .dark .flatpickr-day.nextMonthDay {
+            color: #8b9096;
+        }
 
-            .flatpickr-day.inRange {
-                background: #52565b;
-                border-color: #52565b;
-                box-shadow: -5px 0 0 #52565b, 5px 0 0 #52565b;
-            }
+        .dark .flatpickr-day.inRange {
+            background: #52565b;
+            border-color: #52565b;
+            box-shadow: -5px 0 0 #52565b, 5px 0 0 #52565b;
         }
     </style>
 @endpush
@@ -319,7 +322,8 @@
 
             const datasIniciais = [inicio.value, fim.value]
                 .filter(Boolean)
-                .map((valor) => new Date(`${valor}T00:00:00`));
+                .map((valor) => new Date(`${valor}T00:00:00`))
+                .filter((data) => ! Number.isNaN(data.getTime()));
 
             flatpickr(campo, {
                 mode: 'range',

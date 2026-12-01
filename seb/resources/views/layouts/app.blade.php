@@ -1,13 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>SEB</title>
+    <style>[x-cloak]{display:none!important}</style>
+    <script>
+        (function () {
+            const temaSalvo = localStorage.getItem('theme');
+            const prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const escuro = temaSalvo ? temaSalvo === 'dark' : prefereEscuro;
+
+            document.documentElement.classList.toggle('dark', escuro);
+            document.documentElement.style.colorScheme = escuro ? 'dark' : 'light';
+        })();
+    </script>
     @stack('styles')
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @custom-variant dark (&:where(.dark, .dark *));
+    </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
@@ -24,13 +38,12 @@
             </div>
      @auth
         <x-modal-aluno :turmas="$turmasNav" />
-        <x-modal-professor :turmas="$turmasNav" />
         <x-modal-livro />
-          <x-modal-turma :professores="$professoresNav" />
-          <x-modal-emprestimo :alunos="$alunosNav" :livros="$livrosNav" />
+        <x-modal-turma />
+        <x-modal-emprestimo :alunos="$alunosNav" :livros="$livrosNav" />
+        <x-modal-logout />
         @yield('turmas')
         @yield('alunos')
-        @yield('professores')
         @yield('livros')
         @yield('edit-user')
         @yield('emprestimo')

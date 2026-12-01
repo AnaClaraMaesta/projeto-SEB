@@ -17,7 +17,7 @@ class Aluno extends Model
 
     protected $fillable = [
         'nome',
-        'telefone',
+        'contato',
         'turma_id',
         'livro_id',
         'data_emprestimo',
@@ -98,14 +98,17 @@ class Aluno extends Model
 
     /**
      * Rótulo amigável do status exibido nas telas e relatórios.
+     *
+     * Usa o mesmo cálculo de statusEmprestimo() para que a listagem, os
+     * detalhes da turma e os relatórios nunca fiquem divergentes.
      */
     protected function statusLabel(): Attribute
     {
         return Attribute::make(
-            get: fn () => match ($this->status) {
+            get: fn () => match ($this->status_emprestimo) {
                 'No prazo' => 'Empréstimo ativo',
-                'Sem emprestimo' => 'Sem empréstimo',
-                default => $this->status,
+                'Atrasado' => 'Atrasado',
+                default => 'Sem empréstimo',
             }
         );
     }
@@ -132,6 +135,31 @@ class Aluno extends Model
                 'emprestimo as devolucoes_total' => fn ($q) => $q->whereNotNull('data_devolucao'),
             ])
             ->with(['emprestimo' => fn ($q) => $q->whereNull('data_devolucao')->with('livro')]);
+    }
+
+    /**
+     * Filtra e ordena os alunos pelos empréstimos já devolvidos no período.
+     *
+     * Empréstimos em aberto não entram na contagem. A data considerada é a
+     * da devolução, pois é quando o empréstimo passa a fazer parte do histórico.
+     * Devoluções em atraso também são contabilizadas.
+     */
+    public function scopeMaisEmprestimosDevolvidosNoPeriodo(
+        Builder $query,
+        ?string $dataInicio = null,
+        ?string $dataFim = null
+    ): Builder {
+        $devolvidosNoPeriodo = function (Builder $query) use ($dataInicio, $dataFim): void {
+            $query->whereNotNull('data_devolucao')
+                ->when($dataInicio, fn (Builder $query, $data) => $query->whereDate('data_devolucao', '>=', $data))
+                ->when($dataFim, fn (Builder $query, $data) => $query->whereDate('data_devolucao', '<=', $data));
+        };
+
+        return $query
+            ->whereHas('emprestimo', $devolvidosNoPeriodo)
+            ->withCount(['emprestimo as emprestimos_periodo' => $devolvidosNoPeriodo])
+            ->orderByDesc('emprestimos_periodo')
+            ->orderBy('nome');
     }
 
     /**

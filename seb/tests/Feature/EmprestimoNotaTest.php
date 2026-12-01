@@ -37,7 +37,7 @@ class EmprestimoNotaTest extends TestCase
 
         $aluno = $turma->alunos()->create([
             'nome' => 'Aluno da Nota',
-            'telefone' => '11999999999',
+            'contato' => '11999999999',
         ]);
 
         $livro = Livro::create([

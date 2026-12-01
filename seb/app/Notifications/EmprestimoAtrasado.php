@@ -42,7 +42,7 @@ class EmprestimoAtrasado extends Notification
             ->subject('Empréstimo em atraso')
             ->greeting('Olá, '.$notifiable->name.'!')
             ->line("O empréstimo do livro \"{$livro}\" para o aluno {$aluno} está em atraso.")
-            ->line('A devolução estava prevista para '.$prevista?->format('d/m/Y').'.')
+            ->line('A devolução estava prevista para '.($prevista?->format('d/m/Y') ?? '-').'.')
             ->line("Atraso de {$diasAtraso} dia(s).")
             ->action('Ver empréstimos', route('emprestimo.index'))
             ->line('Assim que o livro for devolvido, registre a devolução no sistema.')

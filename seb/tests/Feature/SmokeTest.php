@@ -85,7 +85,7 @@ class SmokeTest extends TestCase
 
         $turma->alunos()->create([
             'nome' => 'Aluno Teste',
-            'telefone' => '11999999999',
+            'contato' => '11999999999',
         ]);
 
         $this->actingAs($user)->get(route('aluno.pdf', $turma))->assertOk();
@@ -134,7 +134,7 @@ class SmokeTest extends TestCase
 
         $aluno = $turma->alunos()->create([
             'nome' => 'Aluno Empréstimo',
-            'telefone' => '11988887777',
+            'contato' => '11988887777',
         ]);
 
         $livro = Livro::create([

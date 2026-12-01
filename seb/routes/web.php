@@ -6,14 +6,12 @@ use App\Http\Controllers\Auth\ResetSenhaController;
 use App\Http\Controllers\EmprestimoController;
 use App\Http\Controllers\LivroController;
 use App\Http\Controllers\LoginController;
-use App\Http\Controllers\ProfessorController;
 use App\Http\Controllers\TurmaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-/* Autenticação (apenas visitantes) */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
     Route::post('/login', [LoginController::class, 'store'])
@@ -81,25 +79,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/turmas/{turma}/aluno/{aluno}', [AlunoController::class, 'update'])->name('aluno.update');
     Route::delete('/turmas/{turma}/aluno/{aluno}', [AlunoController::class, 'destroy'])->name('aluno.destroy');
 
-    /* Professores */
-    Route::get('/professores', [ProfessorController::class, 'index'])->name('professor.index');
-    Route::post('/professores', [ProfessorController::class, 'store'])->name('professor.store');
-    Route::put('/professores/{professor}', [ProfessorController::class, 'update'])->name('professor.update');
-    Route::delete('/professores/{professor}', [ProfessorController::class, 'destroy'])->name('professor.destroy');
-
-    /* Livros */
     Route::get('/livros', [LivroController::class, 'index'])->name('livro.index');
     Route::get('/livros/pdf', [LivroController::class, 'gerarPDF'])->name('livro.pdf');
+    Route::get('/livros/{livro}/codigo-barras', [LivroController::class, 'codigoBarras'])->name('livro.codigoBarras');
+    Route::get('/livros/{livro}', [LivroController::class, 'show'])->name('livro.show');
+    Route::put('/livros/{livro}/observacao', [LivroController::class, 'atualizarObservacao'])->name('livro.observacao.update');
     Route::post('/livros', [LivroController::class, 'store'])->name('livro.store');
     Route::put('/livros/{livro}', [LivroController::class, 'update'])->name('livro.update');
     Route::delete('/livros/{livro}', [LivroController::class, 'destroy'])->name('livro.destroy');
 
-    /* Empréstimos */
     Route::get('/emprestimo', [EmprestimoController::class, 'index'])->name('emprestimo.index');
+    Route::get('/emprestimo/pdf', [EmprestimoController::class, 'gerarPDF'])->name('emprestimo.pdf');
     Route::get('/emprestimo/{emprestimo}/nota', [EmprestimoController::class, 'nota'])->name('emprestimo.nota');
     Route::post('/emprestimo', [EmprestimoController::class, 'store'])->name('emprestimo.store');
 
-    // Excluir histórico precisa vir antes da rota com {emprestimo}
     Route::delete('/emprestimo/devolvidos', [EmprestimoController::class, 'destroyDevolvidos'])
         ->name('emprestimo.destroyDevolvidos');
 

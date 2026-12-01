@@ -1,5 +1,19 @@
 <?php
 
+$supabaseEndpoint = env('SUPABASE_STORAGE_ENDPOINT');
+$supabaseBucket = env('SUPABASE_STORAGE_BUCKET');
+
+
+$supabaseUrl = env('SUPABASE_STORAGE_URL');
+
+if (! $supabaseUrl && $supabaseEndpoint && $supabaseBucket) {
+    $supabaseUrl = preg_replace(
+        '#/s3/?$#',
+        '/object/public/'.$supabaseBucket,
+        rtrim($supabaseEndpoint, '/')
+    );
+}
+
 return [
 
     /*
@@ -60,7 +74,44 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Supabase Storage via protocolo S3. As credenciais são geradas em
+         * Project Settings > Storage > S3 Connection. O bucket precisa ser
+         * público para que a URL gerada por Storage::url() funcione sem
+         * assinatura.
+         */
+        'supabase' => [
+            'driver' => 's3',
+            'key' => env('SUPABASE_STORAGE_KEY'),
+            'secret' => env('SUPABASE_STORAGE_SECRET'),
+            'region' => env('SUPABASE_STORAGE_REGION', 'us-east-1'),
+            'bucket' => $supabaseBucket,
+            'url' => $supabaseUrl,
+            'endpoint' => $supabaseEndpoint,
+            'use_path_style_endpoint' => true,
+            'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Upload Disk
+    |--------------------------------------------------------------------------
+    |
+    | Disco usado para fotos de perfil e capas de livros. Em produção, defina
+    | SUPABASE_STORAGE_BUCKET (e as demais variáveis SUPABASE_STORAGE_*) para
+    | usar o Supabase Storage. Sem essas variáveis, cai no disco local
+    | "public", mantendo o desenvolvimento e os testes funcionando.
+    |
+    */
+
+    'uploads' => env(
+        'UPLOADS_DISK',
+        ($supabaseBucket && $supabaseEndpoint) ? 'supabase' : 'public'
+    ),
 
     /*
     |--------------------------------------------------------------------------

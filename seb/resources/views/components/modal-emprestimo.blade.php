@@ -2,12 +2,14 @@
 
 <div x-data="{
     modal: null,
+    loading: false,
     emprestimo: {},
     totalDevolvidos: 0,
     baseUrl: '{{ url('/emprestimo') }}',
 
     abrir(tipoModal, dados = {}) {
         this.modal = tipoModal;
+        this.loading = false;
         this.emprestimo = dados.emprestimo ?? {};
         this.totalDevolvidos = dados.total ?? 0;
 
@@ -16,6 +18,7 @@
                 aluno_id: dados.aluno_id ? String(dados.aluno_id) : '',
                 livro_id: dados.livro_id ? String(dados.livro_id) : '',
                 dias_prazo: '',
+                confirmado: false,
             };
         }
     },
@@ -24,6 +27,7 @@
         aluno_id: '',
         livro_id: '',
         dias_prazo: '',
+        confirmado: false,
     },
 
     fechar() { 
@@ -43,13 +47,13 @@
 >
 
     <!-- Fundo Escuro / Backdrop -->
-    <div x-show="modal" x-cloak x-transition.opacity @click.self="fechar()" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div x-show="modal" x-cloak x-transition.opacity @click.self="fechar()" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm">
         
         {{-- 1. NOVO EMPRÉSTIMO --}}
-        <div x-show="modal === 'add'" class="w-[64vw] max-h-[90vh] overflow-y-auto flex flex-col rounded-xl bg-[#3D2F2F] dark:bg-[#464a4f] text-white p-6 shadow-2xl">
+        <div x-show="modal === 'add'" class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-y-auto rounded-xl bg-[#3D2F2F] p-4 text-white shadow-2xl sm:p-6 dark:bg-[#464a4f]">
             <h2 class="text-lg font-bold mb-3">Novo Empréstimo</h2>
                 
-            <form :action="actionAdd" method="POST" class="flex flex-col gap-3 flex-1 min-h-0">
+            <form :action="actionAdd" method="POST" class="flex flex-col gap-3 flex-1 min-h-0" @submit="loading = true">
                 @csrf
 
                 <div class="flex flex-col gap-1">
@@ -87,14 +91,17 @@
 
                 <label class="inline-flex items-center gap-2 text-sm">
                     <input type="checkbox" name="confirmado" value="1"
+                        x-model="formAdd.confirmado"
                         class="rounded border-white/30 bg-white/10">
-                    Confirmo o empréstimo mesmo que o aluno tenha pendência em atraso
+                    Confirmar o empréstimo mesmo que o aluno tenha pendência em atraso
                 </label>
 
                 <div class="flex justify-end gap-2 pt-4">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                        Registrar Empréstimo
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                        :disabled="loading"
+                        :class="{ 'opacity-50 cursor-not-allowed': loading }">
+                        <span x-text="loading ? 'Salvando...' : 'Registrar Empréstimo'"></span>
                     </button>
                 </div>
             </form>
@@ -104,7 +111,7 @@
         <div x-show="modal === 'devolver'" class="w-full max-w-md rounded-xl bg-[#3D2F2F] dark:bg-[#464a4f] text-white p-6 shadow-2xl">
             <h2 class="text-lg font-bold mb-3">Registrar Devolução</h2>
 
-            <form :action="actionDevolver" method="POST" class="flex flex-col gap-4">
+            <form :action="actionDevolver" method="POST" class="flex flex-col gap-4" @submit="loading = true">
                 @csrf
                 @method('PUT')
 
@@ -116,8 +123,10 @@
 
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
-                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded">
-                        Devolver
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded"
+                        :disabled="loading"
+                        :class="{ 'opacity-50 cursor-not-allowed': loading }">
+                        <span x-text="loading ? 'Devolvendo...' : 'Devolver'"></span>
                     </button>
                 </div>
             </form>
@@ -127,7 +136,7 @@
         <div x-show="modal === 'excluir'" class="w-full max-w-md rounded-xl bg-[#3D2F2F] dark:bg-[#464a4f] text-white p-6 shadow-2xl">
             <h2 class="text-lg font-bold mb-3">Excluir Registro de Devolução</h2>
 
-            <form :action="actionExcluir" method="POST" class="flex flex-col gap-4">
+            <form :action="actionExcluir" method="POST" class="flex flex-col gap-4" @submit="loading = true">
                 @csrf
                 @method('DELETE')
 
@@ -141,8 +150,10 @@
 
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
-                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                        Excluir
+                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+                        :disabled="loading"
+                        :class="{ 'opacity-50 cursor-not-allowed': loading }">
+                        <span x-text="loading ? 'Excluindo...' : 'Excluir'"></span>
                     </button>
                 </div>
             </form>
@@ -152,7 +163,7 @@
         <div x-show="modal === 'excluir-historico'" class="w-full max-w-md rounded-xl bg-[#3D2F2F] dark:bg-[#464a4f] text-white p-6 shadow-2xl">
             <h2 class="text-lg font-bold mb-3">Excluir Histórico de Devoluções</h2>
 
-            <form :action="actionExcluirHistorico" method="POST" class="flex flex-col gap-4">
+            <form :action="actionExcluirHistorico" method="POST" class="flex flex-col gap-4" @submit="loading = true">
                 @csrf
                 @method('DELETE')
 
@@ -162,8 +173,10 @@
 
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
-                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                        Excluir tudo
+                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
+                        :disabled="loading"
+                        :class="{ 'opacity-50 cursor-not-allowed': loading }">
+                        <span x-text="loading ? 'Excluindo...' : 'Excluir tudo'"></span>
                     </button>
                 </div>
             </form>
