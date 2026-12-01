@@ -79,10 +79,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('/turmas/{turma}/aluno/{aluno}', [AlunoController::class, 'update'])->name('aluno.update');
     Route::delete('/turmas/{turma}/aluno/{aluno}', [AlunoController::class, 'destroy'])->name('aluno.destroy');
 
-<<<<<<< HEAD
-=======
-    /* Livros */
->>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
     Route::get('/livros', [LivroController::class, 'index'])->name('livro.index');
     Route::get('/livros/pdf', [LivroController::class, 'gerarPDF'])->name('livro.pdf');
     Route::get('/livros/{livro}/codigo-barras', [LivroController::class, 'codigoBarras'])->name('livro.codigoBarras');

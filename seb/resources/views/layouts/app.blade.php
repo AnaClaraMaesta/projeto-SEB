@@ -39,14 +39,9 @@
      @auth
         <x-modal-aluno :turmas="$turmasNav" />
         <x-modal-livro />
-<<<<<<< HEAD
         <x-modal-turma />
         <x-modal-emprestimo :alunos="$alunosNav" :livros="$livrosNav" />
         <x-modal-logout />
-=======
-          <x-modal-turma />
-          <x-modal-emprestimo :alunos="$alunosNav" :livros="$livrosNav" />
->>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
         @yield('turmas')
         @yield('alunos')
         @yield('livros')

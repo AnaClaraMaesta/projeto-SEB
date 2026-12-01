@@ -175,7 +175,6 @@
                     </div>
                 </div>
 
-<<<<<<< HEAD
                 <div x-data="{ open_livro: false }" class="relative">
                     <button type="button" @click="open_livro = ! open_livro"
                             class="flex w-full cursor-pointer items-center justify-between rounded-md p-3 hover:bg-[#2F3D3D]"
@@ -227,42 +226,6 @@
                 </div>
             </nav>
         </div>
-=======
-                            <div class="p-0.5"> 
-                             <a href="{{ route('turma.index') }}" 
-                             {{-- @click.prevent="$dispatch('abrir-consultar-turma'); open_turma = false" --}}
-                            class="block w-full p-2 rounded-md hover:bg-[#2F3D3D]">
-                                 CONSULTAR
-                             </a>
-                         </div>
-                     </div>
-                 </div>
-         
-                 <div x-data="{ open_livro: false }" class="relative">
-         
-                     <button @click="open_livro = !open_livro" 
-                        class="cursor-pointer p-3 w-full flex items-center justify-between hover:bg-[#2F3D3D] rounded-md">
-                         LIVROS  
-                         
-                         <svg class="w-4 h-4 transition-transform duration-200" :class="{'rotate-180': open_livro}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                         </svg>
-                     </button>
-         
-                     <div
-                         x-show="open_livro" 
-                         @click.away="open_livro = false"
-                         x-transition
-                         class="m-2 bg-[#3D2F2F] dark:bg-[#464a4f]"
-                        >
-                        <div class="p-0.5">
-                                <a href="#"
-                                @click.prevent="$dispatch('abrir-add-livro'); open_livro = false"
-                                class="block w-full p-2 rounded-md hover:bg-[#2F3D3D]">
-                                    CADASTRAR
-                                </a>
-                            </div>
->>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
 
         <div class="mt-auto shrink-0 border-t border-white/10 p-2">
             <button type="button"

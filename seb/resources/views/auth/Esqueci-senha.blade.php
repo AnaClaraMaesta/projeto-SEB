@@ -4,7 +4,6 @@
 <div class="flex min-h-screen w-full items-center justify-center p-4 sm:p-6">
     <div class="w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-[#e6eaf0] shadow-xl dark:border-gray-700 dark:bg-[#464a4f]">
 
-<<<<<<< HEAD
         <div class="p-6 text-center sm:p-8">
             <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Redefinir Senha</h1>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Enviaremos um link de redefinição para o seu e-mail.</p>
@@ -12,12 +11,6 @@
 
         <div class="px-6 pb-8 sm:px-8">
             <form method="POST" action="{{ route('password.email') }}">
-=======
-    <div class="shadow-sm card rounded-xl bg-[#e6eaf0] dark:bg-[#464a4f]" style="width: 25rem">
-    
-        <div class="card-body p-6 mt-3">
-            <form method="POST" action="{{ route('password.email') }}" x-data="{ loading: false }" @submit="loading = true">
->>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                 @csrf
 
                 <div class="mb-4">
@@ -43,23 +36,11 @@
                         {{ session('status') }}
                     </div>
                 @endif
-<<<<<<< HEAD
 
                 <div class="mb-3 mt-3 flex items-center justify-center rounded-md bg-[#3D2F2F] hover:bg-[#2F3D3D]">
                     <button type="submit" class="flex w-full cursor-pointer items-center justify-center rounded-md py-2.5 text-sm font-semibold text-white">
                         ENVIAR EMAIL
                     </button>
-=======
-    
-                @error('email')
-                <span style="color: #700909; font-size: 0.875rem;">{{ $message }}</span>
-                @enderror
-    
-                <div class="  flex items-center justify-center mt-3 mb-3 rounded-sm bg-[#3D2F2F] hover:bg-[#2F3D3D] cursor-pointer "> 
-                 <button type="submit" :disabled="loading" class="flex items-center justify-center btn btn-primary py-2 text-white w-full disabled:opacity-50 disabled:cursor-not-allowed">
-                     <span x-text="loading ? 'ENVIANDO...' : 'ENVIAR EMAIL'">ENVIAR EMAIL</span>
-                 </button>
->>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                 </div>
             </form>
 

@@ -151,7 +151,6 @@
                 <tbody class="divide-y divide-gray-200 dark:divide-gray-600">
                     @forelse($alunos as $aluno)
                     <tr class="bg-white dark:bg-[#3a3d41] hover:bg-[#e6eaf0] dark:hover:bg-[#52565b]">
-<<<<<<< HEAD
                         <td class="px-4 py-3 font-medium">{{ $aluno->nome }}</td>
                         <td class="hidden px-4 py-3 font-medium md:table-cell">{{ $aluno->contato }}</td>
                         <td class="hidden px-4 py-3 font-medium sm:table-cell">{{ $aluno->turma?->nome_turma ?? '-' }}</td>
@@ -160,21 +159,6 @@
                         <td class="hidden px-4 py-3 text-center md:table-cell">{{ $aluno->devolucoes_total }}</td>
                         @if ($ordenarPorEmprestimos)
                             <td class="px-4 py-3 text-center font-semibold">{{ $aluno->emprestimos_periodo }}</td>
-=======
-                    <td class="px-4 py-3 font-medium">{{ $aluno->nome }}</td>
-                    <td class="px-4 py-3 font-medium">{{ $aluno->telefone }}</td>
-                    <td class="px-4 py-3 font-medium">{{ $aluno->turma?->nome_turma ?? '-' }}</td>
-                    <td class="px-4 py-3 font-medium">{{ $aluno->turma?->turno_turma ?? '-' }}</td>
-                    <td class="px-4 py-3 text-center">{{ $aluno->emprestimos_total }}</td>
-                    <td class="px-4 py-3 text-center">{{ $aluno->devolucoes_total }}</td>
-                    <td class="px-4 py-3 text-center">
-                        @if ($aluno->statusLabel === 'Em atraso')
-                            <span class="inline-block rounded-full bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/40 px-3 py-0.5 text-xs font-medium">Em atraso</span>
-                        @elseif ($aluno->statusLabel === 'No prazo')
-                            <span class="inline-block rounded-full bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/40 px-3 py-0.5 text-xs font-medium">No prazo</span>
-                        @else
-                            <span class="inline-block rounded-full bg-gray-500/15 text-gray-600 dark:text-gray-300 border border-gray-500/30 px-3 py-0.5 text-xs font-medium">Sem empréstimo</span>
->>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                         @endif
                         <td class="px-4 py-3 text-center">
                             @if ($aluno->statusLabel === 'Atrasado')
@@ -224,11 +208,7 @@
                     </tr>
                     @empty
                         <tr>
-<<<<<<< HEAD
                             <td colspan="{{ $ordenarPorEmprestimos ? 9 : 8 }}">
-=======
-                            <td colspan="8">
->>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                                 <div class="flex flex-col items-center justify-center text-center py-16">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="size-16 mb-3 text-gray-400 dark:text-gray-500" viewBox="0 0 16 16">
                                         <path d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 12.5V5a1 1 0 0 1-1-1zm2 3v7.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V5H2zm13-3H1V2h14v1z"/>
