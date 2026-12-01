@@ -238,7 +238,65 @@
                         placeholder="(44) 9 9999-9999 ou email@exemplo.com"
                         class="rounded-md bg-white/10 border border-white/20 px-2 py-1">
                 </div>
+<<<<<<< HEAD
  
+=======
+
+
+
+                <div class="flex justify-end p-1.5" class="w-full max-w-lg rounded-xl bg-[#3D2F2F] dark:bg-[#464a4f] text-white p-6 shadow-2xl">
+                        
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
+                    :disabled="loading"
+                    :class="{ 'opacity-50 cursor-not-allowed': loading }"
+                    >
+                        <span  x-text="loading ? 'Salvando...' : 'Criar Aluno'"></span>
+
+                    </button>
+                </div>
+
+            </form>
+                
+        </div>
+
+        {{-- editar --}}
+
+        <div x-show="modal === 'edit'" class="w-[64vw] h-[90vh] flex flex-col rounded-xl bg-[#3D2F2F] dark:bg-[#464a4f] text-white p-6 shadow-2xl">
+            <h2 class="text-lg font-bold mb-3">Editar aluno</h2>
+            <form :action="actionEdit" method="POST" @submit="loading = true">
+                @csrf
+                @method('PUT')
+
+                <div class="flex flex-col gap-1 p-1.5">
+                    <label for="nome" class="font-bold">Nome:</label>
+                    <p class='text-red-500'>*</p>
+                        <input type="text" name="nome" id="nome"
+                        class="rounded-md bg-white/10 border border-white/20 px-2 py-1"
+                        x-model="aluno.nome"
+                >
+                </div>
+
+                <div class="flex flex-col gap-1 p-1.5">
+                    <label for="telefone" class="font-bold">Contato do responsável:</label>
+                    <p class='text-red-500'>*</p>
+                    <input type="text" name="telefone" id="telefone"
+                    class="rounded-md bg-white/10 border border-white/20 px-2 py-1"
+                    x-model="aluno.telefone"
+                >
+                </div>
+
+                <div class="flex flex-col gap-1 p-1.5">
+                    <label for="status" class="font-bold">Status:</label>
+                    <select name="status" id="status" class="rounded-md bg-white/10 border border-white/20 px-2 py-1"
+                    x-model="aluno.status">
+                        <option value="Sem emprestimo" class="text-black">Sem empréstimo</option>
+                        <option value="No prazo" class="text-black">No prazo</option>
+                        <option value="Atrasado" class="text-black">Em atraso</option>
+                    </select>
+                </div>
+
+
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                 <div class="flex justify-end p-1.5">
                     <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                         :disabled="loading"
@@ -287,17 +345,26 @@
         {{-- deletar --}}
         <div x-show="modal === 'del'" class="w-full max-w-md rounded-xl bg-[#3D2F2F] dark:bg-[#464a4f] text-white p-6 shadow-2xl">
             <h2 class="text-lg font-bold mb-3">Deletar aluno</h2>
+<<<<<<< HEAD
  
+=======
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
             <form :action="actionDel" method="POST" class="flex flex-col gap-4" @submit="loading = true">
                 @csrf
                 @method('DELETE')
                 <p>Tem certeza que deseja deletar o aluno <span class="font-bold" x-text="aluno.nome"></span>?</p>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
+<<<<<<< HEAD
                     <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
                         :disabled="loading"
                         :class="{ 'opacity-50 cursor-not-allowed': loading }">
                         Deletar
+=======
+                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                        :disabled="loading">
+                        <span x-text="loading ? 'Excluindo...' : 'Deletar'">Deletar</span>
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                     </button>
                 </div>
             </form>

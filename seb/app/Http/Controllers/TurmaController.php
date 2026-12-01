@@ -37,6 +37,10 @@ class TurmaController extends Controller
         $search = $request->input('search');
 
         $turmas = $this->turmasFilter($request)
+<<<<<<< HEAD
+=======
+            ->with('user')
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
             ->paginate(15)
             ->withQueryString();
 
@@ -83,6 +87,7 @@ class TurmaController extends Controller
         $turma = Turma::findOrFail($id);
         $this->authorize('view', $turma);
 
+<<<<<<< HEAD
         $request->validate([
             'data_inicio' => ['nullable', 'date'],
             'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
@@ -116,6 +121,16 @@ class TurmaController extends Controller
             'ordenarPorEmprestimos',
             'filtros',
         ));
+=======
+        $turma->load([
+            'user',
+            'alunos' => fn ($query) => $query
+                ->with(['emprestimoAtivo.livro', 'livro'])
+                ->comEmprestimos(),
+        ]);
+
+        return view('turma.show', compact('turma'));
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
     }
 
     /**
@@ -163,7 +178,11 @@ class TurmaController extends Controller
         $this->authorize('viewAny', Turma::class);
 
         $turmas = $this->turmasFilter($request)
+<<<<<<< HEAD
             ->with(['alunos' => fn ($query) => $query->comEmprestimos()])
+=======
+            ->with(['user', 'alunos' => fn ($query) => $query->comEmprestimos()])
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
             ->get();
 
         $pdf = Pdf::loadView('turma.pdf', compact('turmas'));

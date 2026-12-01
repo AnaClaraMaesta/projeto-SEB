@@ -105,10 +105,23 @@ class Aluno extends Model
     protected function statusLabel(): Attribute
     {
         return Attribute::make(
+<<<<<<< HEAD
             get: fn () => match ($this->status_emprestimo) {
                 'No prazo' => 'Empréstimo ativo',
                 'Atrasado' => 'Atrasado',
                 default => 'Sem empréstimo',
+=======
+            get: function () {
+                if ($this->status === 'Sem emprestimo') {
+                    return 'Sem empréstimo';
+                }
+
+                if ($this->status === 'Atrasado') {
+                    return 'Em atraso';
+                }
+
+                return $this->status;
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
             }
         );
     }
@@ -178,7 +191,7 @@ class Aluno extends Model
                 }
 
                 if ($ativos->contains(fn (Emprestimo $item) => $item->data_devolucao_prevista?->lt(today()))) {
-                    return 'Atrasado';
+                    return 'Em atraso';
                 }
 
                 return 'No prazo';

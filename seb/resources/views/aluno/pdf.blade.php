@@ -197,9 +197,12 @@
                     <td>{{ $aluno->turma?->ano_turma ?? 'N/A' }}</td>
                     <td>{{ $aluno->emprestimos_periodo ?? $aluno->emprestimos_total }}</td>
                     <td>{{ $aluno->devolucoes_total }}</td>
+<<<<<<< HEAD
                     @if ($ordenarPorEmprestimos)
                         <td>{{ $aluno->emprestimos_periodo }}</td>
                     @endif
+=======
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                     <td>{{ $aluno->statusLabel }}</td>
                 </tr>
             @endforeach

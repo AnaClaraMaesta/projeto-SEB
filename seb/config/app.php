@@ -65,7 +65,11 @@ return [
     |
     */
 
+<<<<<<< HEAD
     'timezone' => env('APP_TIMEZONE', 'UTC'),
+=======
+    'timezone' => env('APP_TIMEZONE', 'America/Sao_Paulo'),
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
 
     /*
     |--------------------------------------------------------------------------

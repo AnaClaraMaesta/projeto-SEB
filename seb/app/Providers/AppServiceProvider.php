@@ -30,11 +30,20 @@ class AppServiceProvider extends ServiceProvider
                 : collect());
 
             $view->with('alunosNav', Auth::check()
+<<<<<<< HEAD
                 ? Aluno::with('turma')->orderBy('nome')->get()
                 : collect());
 
             // Apenas livros com exemplar disponível: o estoque pode chegar a 0,
             // mas nunca fica negativo.
+=======
+                ? Aluno::with(['turma', 'emprestimo' => fn ($query) => $query->whereNull('data_devolucao')])
+                    ->orderBy('nome')
+                    ->get()
+                : collect());
+
+            // Apenas livros que podem ser emprestados (o último exemplar fica na biblioteca).
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
             $view->with('livrosNav', Auth::check()
                 ? Livro::where('estoque', '>', 0)->orderBy('titulo')->get()
                 : collect());

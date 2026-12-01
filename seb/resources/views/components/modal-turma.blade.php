@@ -2,6 +2,10 @@
     modal: null,
     loading: false,
     turma: {},
+<<<<<<< HEAD
+=======
+    loading: false,
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
     baseUrl: '{{ url('/turmas') }}',
 
     abrir(tipoModal, dados = {}){
@@ -43,6 +47,10 @@
             });
             return;
         }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
         this.loading = true;
         event.target.submit();
     }
@@ -54,7 +62,11 @@
     @keydown.escape.window="fechar()"
 >
 
+<<<<<<< HEAD
     <div x-show="modal" x-cloak x-transition.opacity @click.self="fechar()" class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm">
+=======
+    <div x-show="modal" x-cloak x-transition.opacity @click.self="fechar()" class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
         {{-- adicionar --}}
         <div x-show="modal === 'add'" class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-y-auto rounded-xl bg-[#3D2F2F] p-4 text-white shadow-2xl sm:p-6 dark:bg-[#464a4f]" >
             <form :action="actionAdd" method="POST" class="flex flex-col flex-1 min-h-0" id='form-create' @submit.prevent="salvarTurma($event, formAdd)">
@@ -204,14 +216,15 @@
         {{-- deletar --}}
         <div x-show="modal === 'del'" class="w-full max-w-md rounded-xl bg-[#3D2F2F] dark:bg-[#464a4f] text-white p-6 shadow-2xl">
             <h2 class="text-lg font-bold mb-3">Deletar turma</h2>
-            <form :action="actionDel" method="POST" class="flex flex-col gap-4">
+            <form :action="actionDel" method="POST" class="flex flex-col gap-4" @submit="loading = true">
                 @csrf
                 @method('DELETE')
                 <p>Tem certeza que deseja deletar a turma <span class="font-bold" x-text="turma.nome_turma"></span>?</p>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
-                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                        Deletar
+                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                        :disabled="loading">
+                        <span x-text="loading ? 'Excluindo...' : 'Deletar'">Deletar</span>
                     </button>
                 </div>
             </form>

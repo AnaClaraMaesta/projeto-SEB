@@ -2,7 +2,11 @@
     modal: null,
     loading: false,
     livro: {},
+<<<<<<< HEAD
     capaPreview: null,
+=======
+    loading: false,
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
     baseUrl: '{{ url('/livros') }}',
 
     abrir(tipoModal, dados = {}) {
@@ -56,7 +60,11 @@
         <div x-show="modal === 'add'" class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-y-auto rounded-xl bg-[#3D2F2F] p-4 text-white shadow-2xl sm:p-6 dark:bg-[#464a4f]">
             <h2 class="text-lg font-bold mb-3">Novo Livro</h2>
                 
+<<<<<<< HEAD
             <form :action="actionAdd" method="POST" enctype="multipart/form-data" class="flex flex-col gap-3 flex-1 min-h-0" @submit="loading = true">
+=======
+            <form :action="actionAdd" method="POST" class="flex flex-col gap-3 flex-1 min-h-0" @submit="loading = true">
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                 @csrf
 
                 <div class="flex flex-col gap-1">
@@ -117,10 +125,16 @@
 
                 <div class="flex justify-end gap-2 pt-4">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
+<<<<<<< HEAD
                     <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                         :disabled="loading"
                         :class="{ 'opacity-50 cursor-not-allowed': loading }">
                         <span x-text="loading ? 'Salvando...' : 'Cadastrar Livro'"></span>
+=======
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                        :disabled="loading">
+                        <span x-text="loading ? 'Cadastrando...' : 'Cadastrar Livro'">Cadastrar Livro</span>
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                     </button>
                 </div>
             </form>
@@ -130,7 +144,11 @@
         <div x-show="modal === 'edit'" class="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-y-auto rounded-xl bg-[#3D2F2F] p-4 text-white shadow-2xl sm:p-6 dark:bg-[#464a4f]">
             <h2 class="text-lg font-bold mb-3">Editar Livro</h2>
                 
+<<<<<<< HEAD
             <form :action="actionEdit" method="POST" enctype="multipart/form-data" class="flex flex-col gap-3 flex-1 min-h-0" @submit="loading = true">
+=======
+            <form :action="actionEdit" method="POST" class="flex flex-col gap-3 flex-1 min-h-0" @submit="loading = true">
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                 @csrf
                 @method('PUT')
 
@@ -192,10 +210,16 @@
 
                 <div class="flex justify-end gap-2 pt-4">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
+<<<<<<< HEAD
                     <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
                         :disabled="loading"
                         :class="{ 'opacity-50 cursor-not-allowed': loading }">
                         <span x-text="loading ? 'Salvando...' : 'Salvar Alterações'"></span>
+=======
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                        :disabled="loading">
+                        <span x-text="loading ? 'Salvando...' : 'Salvar Alterações'">Salvar Alterações</span>
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                     </button>
                 </div>
             </form>
@@ -210,10 +234,16 @@
                 <p>Tem certeza que deseja deletar o livro <span class="font-bold" x-text="livro.titulo"></span>?</p>
                 <div class="flex justify-end gap-2">
                     <button type="button" @click="fechar()" class="px-4 py-2 rounded bg-white/10 hover:bg-white/20">Cancelar</button>
+<<<<<<< HEAD
                     <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded"
                         :disabled="loading"
                         :class="{ 'opacity-50 cursor-not-allowed': loading }">
                         <span x-text="loading ? 'Excluindo...' : 'Deletar'"></span>
+=======
+                    <button type="submit" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
+                        :disabled="loading">
+                        <span x-text="loading ? 'Excluindo...' : 'Deletar'">Deletar</span>
+>>>>>>> 958bf63b4bf321af49f0ceeb275750514f8e8a42
                     </button>
                 </div>
             </form>
