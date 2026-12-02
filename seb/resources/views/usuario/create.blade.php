@@ -1,14 +1,6 @@
 @extends('layouts.app')
 @section('createUser')
  
-@push('scripts')
-    @if ($errors->any())
-        <script>
-            Swal.fire({ icon: 'error', title: 'Não foi possível criar a conta', text: 'Verifique os campos abaixo.' });
-        </script>
-    @endif
-@endpush
- 
 <div class="flex min-h-screen w-full items-center justify-center p-4 sm:p-6 lg:justify-start lg:pl-6 xl:pl-10">
     <div class="w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-[#e6eaf0] shadow-xl sm:max-w-lg dark:border-gray-700 dark:bg-[#464a4f]">
  

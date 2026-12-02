@@ -1,6 +1,21 @@
 @extends('turma.turmasPage')
 @section('show')
  
+    @php
+        $search = $search ?? null;
+        $ordem = $ordem ?? null;
+        $filtrosAtivos = array_filter([
+            'search' => $search,
+            'ordem' => $ordem,
+        ], fn ($valor) => filled($valor));
+        $proximaOrdem = $ordem === 'desc' ? 'asc' : 'desc';
+        $linkOrdem = route('turma.show', array_merge(['turma' => $turma], $filtrosAtivos, ['ordem' => $proximaOrdem]));
+        $linkLimparBusca = route('turma.show', array_merge(
+            ['turma' => $turma],
+            collect($filtrosAtivos)->except('search')->all()
+        ));
+    @endphp
+
     <div x-data class="bg-[#e6eaf0] text-black min-h-screen p-3 dark:bg-[#24272b] dark:text-white">
         <div class="m-3 gap-2 flex justify-between">
             <div class="justify-start">
@@ -23,26 +38,23 @@
                     + Novo Aluno
                 </button>
  
-                <a href="{{ route('aluno.pdf', ['turma' => $turma] + ($filtros ?? [])) }}"
+                <a href="{{ route('aluno.pdf', array_merge(['turma' => $turma], $filtrosAtivos)) }}"
                     class="cursor-pointer text-white bg-[#3D2F2F] hover:bg-[#2F3D3D] px-4 py-2 rounded-md whitespace-nowrap inline-flex items-center">
-                    Emitir relatório{{ ($ordenarPorEmprestimos ?? false) ? ' filtrado' : '' }}
+                    Emitir relatório{{ count($filtrosAtivos) ? ' filtrado' : '' }}
                 </a>
             </div>
  
-            <x-filtro-alunos
+            <x-busca-alunos
                 :action="route('turma.show', $turma)"
-                :inicio="$dataInicio ?? null"
-                :fim="$dataFim ?? null"
-                :ordenar="($ordenarPorEmprestimos ?? false) ? 'emprestimos' : null"
+                :search="$search"
+                :ordem="$ordem"
             />
         </div>
  
-        @if ($ordenarPorEmprestimos ?? false)
-            <div class="mx-3 mt-2 rounded-md border-l-4 border-[#3D2F2F] bg-white/70 px-4 py-2 text-sm shadow-sm dark:bg-[#3a3d41]">
-                <p class="font-semibold">Alunos com mais empréstimos devolvidos</p>
-                <p class="text-xs text-gray-600 dark:text-gray-300">
-                    Considera somente empréstimos já devolvidos{{ ($dataInicio || $dataFim) ? ' no período selecionado' : '' }}.
-                </p>
+        @if (filled($search))
+            <div class="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-md border-l-4 border-[#3D2F2F] bg-white/70 px-4 py-2 text-sm shadow-sm dark:bg-[#3a3d41]">
+                <span>Mostrando alunos com <strong>"{{ $search }}"</strong> no nome.</span>
+                <a href="{{ $linkLimparBusca }}" class="font-semibold underline hover:no-underline">Limpar busca</a>
             </div>
         @endif
  
@@ -54,13 +66,16 @@
                     <th class="hidden px-4 py-3 md:table-cell">Contato</th>
                     <th class="hidden px-4 py-3 sm:table-cell">Turma</th>
                     <th class="hidden px-4 py-3 lg:table-cell">Livro atual</th>
-                    <th class="px-4 py-3 text-center">Empréstimos</th>
+                    <th class="px-4 py-3 text-center"
+                        aria-sort="{{ $ordem === 'asc' ? 'ascending' : ($ordem === 'desc' ? 'descending' : 'none') }}">
+                        <a href="{{ $linkOrdem }}"
+                            class="inline-flex items-center gap-1 hover:underline"
+                            title="Ordenar por empréstimos ({{ $proximaOrdem === 'asc' ? 'crescente' : 'decrescente' }})">
+                            Empréstimos
+                            <span aria-hidden="true">{{ $ordem === 'asc' ? '↑' : ($ordem === 'desc' ? '↓' : '↕') }}</span>
+                        </a>
+                    </th>
                     <th class="hidden px-4 py-3 text-center md:table-cell">Devoluções</th>
-                    @if ($ordenarPorEmprestimos ?? false)
-                        <th class="px-4 py-3 text-center">
-                            {{ ($dataInicio || $dataFim) ? 'Devolvidos no período' : 'Devolvidos (histórico)' }}
-                        </th>
-                    @endif
                     <th class="px-4 py-3 text-center">Status</th>
                     <th class="px-4 py-3 text-center">Ações</th>
                 </tr>
@@ -70,14 +85,11 @@
                       @forelse($turma->alunos as $aluno)
                     <tr class="bg-white dark:bg-[#3a3d41] hover:bg-[#e6eaf0] dark:hover:bg-[#52565b]">
                     <td class="px-4 py-3 font-medium">{{ $aluno->nome }}</td>
-                    <td class="hidden px-4 py-3 font-medium md:table-cell">{{ $aluno->contato }}</td>
+                    <td class="hidden px-4 py-3 font-medium md:table-cell">{{ $aluno->contato_formatado }}</td>
                     <td class="hidden px-4 py-3 font-medium sm:table-cell">{{ $aluno->turma?->nome_turma ?? '-' }}</td>
                     <td class="hidden px-4 py-3 lg:table-cell">{{ $aluno->emprestimo->first()?->livro?->titulo ?? '-' }}</td>
                     <td class="px-4 py-3 text-center">{{ $aluno->emprestimos_total }}</td>
                     <td class="hidden px-4 py-3 text-center md:table-cell">{{ $aluno->devolucoes_total }}</td>
-                    @if ($ordenarPorEmprestimos ?? false)
-                        <td class="px-4 py-3 text-center font-semibold">{{ $aluno->emprestimos_periodo }}</td>
-                    @endif
                      <td class="px-4 py-3 text-center">
                         @if ($aluno->statusLabel === 'Atrasado')
                         <span class="inline-block rounded-full bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/40 px-3 py-0.5 text-xs font-medium">Atrasado</span>
@@ -125,7 +137,7 @@
                     </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ ($ordenarPorEmprestimos ?? false) ? 9 : 8 }}">
+                            <td colspan="8">
                                 <div class="flex flex-col items-center justify-center text-center py-16">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="size-16 mb-3 text-gray-400 dark:text-gray-500" viewBox="0 0 16 16">
                                         <path d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 12.5V5a1 1 0 0 1-1-1zm2 3v7.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V5H2zm13-3H1V2h14v1z"/>

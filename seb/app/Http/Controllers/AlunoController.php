@@ -21,10 +21,8 @@ class AlunoController extends Controller
 
         return view('aluno.index', [
             'alunos' => $this->consultaAlunos($filtros)->get(),
-            'dataInicio' => $filtros['data_inicio'],
-            'dataFim' => $filtros['data_fim'],
+            'search' => $filtros['search'],
             'ordem' => $filtros['ordem'],
-            'ordenarPorEmprestimos' => $filtros['ordenar'] === 'emprestimos',
             'turmaId' => $filtros['turma_id'],
             'turmasFiltro' => $turmas,
         ]);
@@ -82,27 +80,13 @@ class AlunoController extends Controller
         $this->authorize('view', $turma);
 
         $filtros = $this->validarFiltros($request);
-        $ordenarPorEmprestimos = $filtros['ordenar'] === 'emprestimos';
 
-        $alunos = Aluno::where('turma_id', $turma->id)
-            ->with(['turma', 'emprestimoAtivo.livro', 'livro'])
-            ->comEmprestimos()
-            ->when(
-                $ordenarPorEmprestimos,
-                fn ($query) => $query->maisEmprestimosDevolvidosNoPeriodo(
-                    $filtros['data_inicio'],
-                    $filtros['data_fim'],
-                ),
-                fn ($query) => $query->orderBy('nome'),
-            )
-            ->get();
+        $alunos = $this->consultaAlunosDaTurma($turma, $filtros)->get();
 
         $pdf = Pdf::loadView('aluno.pdf', [
             'alunos' => $alunos,
             'turma' => $turma,
-            'dataInicio' => $filtros['data_inicio'],
-            'dataFim' => $filtros['data_fim'],
-            'ordenarPorEmprestimos' => $ordenarPorEmprestimos,
+            'filtros' => $this->descricaoFiltros($filtros),
         ]);
         $pdf->setPaper('A4', 'landscape');
 
@@ -119,26 +103,18 @@ class AlunoController extends Controller
             ->whereHas('turma')
             ->get();
 
-        $descricaoFiltros = [];
+        $descricaoFiltros = $this->descricaoFiltros($filtros);
 
         if ($filtros['turma_id']) {
             $turmaFiltro = Turma::find($filtros['turma_id']);
 
             if ($turmaFiltro) {
-                $descricaoFiltros['Turma'] = $turmaFiltro->nome_turma;
+                $descricaoFiltros = ['Turma' => $turmaFiltro->nome_turma] + $descricaoFiltros;
             }
-        }
-
-        if ($filtros['ordem']) {
-            $descricaoFiltros['Ordenação'] = 'empréstimos em ordem '
-                .($filtros['ordem'] === 'asc' ? 'crescente' : 'decrescente');
         }
 
         $pdf = Pdf::loadView('aluno.pdf', [
             'alunos' => $alunos,
-            'dataInicio' => $filtros['data_inicio'],
-            'dataFim' => $filtros['data_fim'],
-            'ordenarPorEmprestimos' => $filtros['ordenar'] === 'emprestimos',
             'filtros' => $descricaoFiltros,
         ]);
         $pdf->setPaper('A4', 'landscape');
@@ -149,10 +125,8 @@ class AlunoController extends Controller
     private function validarFiltros(Request $request): array
     {
         $dados = $request->validate([
-            'data_inicio' => ['nullable', 'date'],
-            'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
+            'search' => ['nullable', 'string', 'max:255'],
             'ordem' => ['nullable', 'in:asc,desc'],
-            'ordenar' => ['nullable', 'in:emprestimos'],
             'turma_id' => [
                 'nullable',
                 'integer',
@@ -163,39 +137,57 @@ class AlunoController extends Controller
         ]);
 
         return [
-            'data_inicio' => $dados['data_inicio'] ?? null,
-            'data_fim' => $dados['data_fim'] ?? null,
+            'search' => $dados['search'] ?? null,
             'ordem' => $dados['ordem'] ?? null,
-            'ordenar' => $dados['ordenar'] ?? null,
             'turma_id' => $dados['turma_id'] ?? null,
         ];
     }
 
     private function consultaAlunos(array $filtros): Builder
     {
-        $query = Aluno::with(['turma', 'emprestimoAtivo.livro', 'livro'])
-            ->comEmprestimos()
-            ->when($filtros['turma_id'], fn ($query, $turmaId) => $query->where('turma_id', $turmaId));
+        return $this->aplicarFiltros(
+            Aluno::with(['turma', 'emprestimoAtivo.livro', 'livro'])->comEmprestimos(),
+            $filtros
+        );
+    }
 
-        if ($filtros['ordenar'] === 'emprestimos') {
-            return $query->maisEmprestimosDevolvidosNoPeriodo(
-                $filtros['data_inicio'],
-                $filtros['data_fim'],
-            );
-        }
+    private function consultaAlunosDaTurma(Turma $turma, array $filtros): Builder
+    {
+        $filtros['turma_id'] = null;
 
-        $periodo = fn ($query) => $query
-            ->when($filtros['data_inicio'], fn ($q, $data) => $q->whereDate('data_emprestimo', '>=', $data))
-            ->when($filtros['data_fim'], fn ($q, $data) => $q->whereDate('data_emprestimo', '<=', $data));
+        return $this->aplicarFiltros(
+            Aluno::where('turma_id', $turma->id)
+                ->with(['turma', 'emprestimoAtivo.livro', 'livro'])
+                ->comEmprestimos(),
+            $filtros
+        );
+    }
 
+    private function aplicarFiltros(Builder $query, array $filtros): Builder
+    {
         return $query
-            ->withCount(['emprestimo as emprestimos_periodo' => $periodo])
+            ->when($filtros['turma_id'], fn ($query, $turmaId) => $query->where('turma_id', $turmaId))
             ->when(
-                $filtros['data_inicio'] || $filtros['data_fim'],
-                fn ($query) => $query->whereHas('emprestimo', $periodo)
+                filled($filtros['search']),
+                fn ($query) => $query->whereLike('nome', '%'.$filtros['search'].'%', caseSensitive: false)
             )
-            ->when($filtros['ordem'], fn ($query, $ordem) => $query->orderBy('emprestimos_periodo', $ordem))
+            ->when(
+                $filtros['ordem'],
+                fn ($query, $ordem) => $query->orderBy('emprestimos_total', $ordem)
+            )
             ->orderBy('nome');
+    }
+
+    private function descricaoFiltros(array $filtros): array
+    {
+        return array_filter([
+            'Busca' => $filtros['search'],
+            'Ordenação' => match ($filtros['ordem']) {
+                'asc' => 'empréstimos em ordem crescente',
+                'desc' => 'empréstimos em ordem decrescente',
+                default => null,
+            },
+        ], fn ($valor) => filled($valor));
     }
 
     private function validatedData(Request $request, bool $contatoObrigatorio = true): array

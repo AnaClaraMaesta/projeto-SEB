@@ -84,38 +84,29 @@ class TurmaController extends Controller
         $this->authorize('view', $turma);
 
         $request->validate([
-            'data_inicio' => ['nullable', 'date'],
-            'data_fim' => ['nullable', 'date', 'after_or_equal:data_inicio'],
+            'search' => ['nullable', 'string', 'max:255'],
+            'ordem' => ['nullable', 'in:asc,desc'],
         ]);
 
-        $dataInicio = $request->input('data_inicio');
-        $dataFim = $request->input('data_fim');
-        $ordenarPorEmprestimos = $request->input('ordenar') === 'emprestimos';
+        $search = $request->input('search');
+        $ordem = $request->input('ordem');
 
         $turma->load([
             'alunos' => fn ($query) => $query
                 ->with(['emprestimoAtivo.livro', 'livro'])
                 ->comEmprestimos()
                 ->when(
-                    $ordenarPorEmprestimos,
-                    fn ($query) => $query->maisEmprestimosDevolvidosNoPeriodo($dataInicio, $dataFim),
-                    fn ($query) => $query->orderBy('nome'),
-                ),
+                    filled($search),
+                    fn ($query) => $query->whereLike('nome', '%'.$search.'%', caseSensitive: false)
+                )
+                ->when(
+                    $ordem,
+                    fn ($query, $ordem) => $query->orderBy('emprestimos_total', $ordem)
+                )
+                ->orderBy('nome'),
         ]);
 
-        $filtros = array_filter([
-            'data_inicio' => $dataInicio,
-            'data_fim' => $dataFim,
-            'ordenar' => $ordenarPorEmprestimos ? 'emprestimos' : null,
-        ]);
-
-        return view('turma.show', compact(
-            'turma',
-            'dataInicio',
-            'dataFim',
-            'ordenarPorEmprestimos',
-            'filtros',
-        ));
+        return view('turma.show', compact('turma', 'search', 'ordem'));
     }
 
     /**

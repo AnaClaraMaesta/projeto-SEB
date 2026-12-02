@@ -74,6 +74,45 @@ class Aluno extends Model
     }
 
     /**
+     * Telefone formatado como no campo de cadastro do aluno:
+     * (44) 9 9999-9999. E-mails são exibidos sem alteração.
+     */
+    protected function contatoFormatado(): Attribute
+    {
+        return Attribute::make(
+            get: function () {
+                $contato = (string) ($this->contato ?? '');
+
+                if ($contato === '' || preg_match('/[a-zA-Z@]/', $contato)) {
+                    return $contato;
+                }
+
+                $digitos = substr(preg_replace('/\D/', '', $contato), 0, 11);
+
+                if ($digitos === '') {
+                    return '';
+                }
+
+                if (strlen($digitos) <= 2) {
+                    return "({$digitos}";
+                }
+
+                $formatado = '('.substr($digitos, 0, 2).') '.substr($digitos, 2, 1);
+
+                if (strlen($digitos) > 3) {
+                    $formatado .= ' '.substr($digitos, 3, 4);
+                }
+
+                if (strlen($digitos) > 7) {
+                    $formatado .= '-'.substr($digitos, 7, 4);
+                }
+
+                return $formatado;
+            }
+        );
+    }
+
+    /**
      * O status exibido prioriza o empréstimo em aberto e ignora a coluna
      * legada quando não existe empréstimo ativo.
      */
@@ -135,31 +174,6 @@ class Aluno extends Model
                 'emprestimo as devolucoes_total' => fn ($q) => $q->whereNotNull('data_devolucao'),
             ])
             ->with(['emprestimo' => fn ($q) => $q->whereNull('data_devolucao')->with('livro')]);
-    }
-
-    /**
-     * Filtra e ordena os alunos pelos empréstimos já devolvidos no período.
-     *
-     * Empréstimos em aberto não entram na contagem. A data considerada é a
-     * da devolução, pois é quando o empréstimo passa a fazer parte do histórico.
-     * Devoluções em atraso também são contabilizadas.
-     */
-    public function scopeMaisEmprestimosDevolvidosNoPeriodo(
-        Builder $query,
-        ?string $dataInicio = null,
-        ?string $dataFim = null
-    ): Builder {
-        $devolvidosNoPeriodo = function (Builder $query) use ($dataInicio, $dataFim): void {
-            $query->whereNotNull('data_devolucao')
-                ->when($dataInicio, fn (Builder $query, $data) => $query->whereDate('data_devolucao', '>=', $data))
-                ->when($dataFim, fn (Builder $query, $data) => $query->whereDate('data_devolucao', '<=', $data));
-        };
-
-        return $query
-            ->whereHas('emprestimo', $devolvidosNoPeriodo)
-            ->withCount(['emprestimo as emprestimos_periodo' => $devolvidosNoPeriodo])
-            ->orderByDesc('emprestimos_periodo')
-            ->orderBy('nome');
     }
 
     /**

@@ -85,6 +85,24 @@ class ValidacaoFuncionalidadesTest extends TestCase
         $this->assertFalse($user->hasVerifiedEmail());
     }
 
+    public function test_cadastro_com_email_existente_mostra_erro_no_campo_sem_alerta(): void
+    {
+        $user = $this->usuario();
+
+        $this->followingRedirects()
+            ->from(route('usuarios.create'))
+            ->post(route('usuarios.store'), [
+                'name' => 'Outro Usuário',
+                'email' => $user->email,
+                'password' => 'senha-segura',
+            ])
+            ->assertOk()
+            ->assertSee('Já existe uma conta com esse e-mail.')
+            ->assertDontSee('Swal.fire');
+
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_login_e_logout_funcionam(): void
     {
         $user = $this->usuario();
@@ -177,6 +195,30 @@ class ValidacaoFuncionalidadesTest extends TestCase
             ->assertRedirect(route('turma.index'));
 
         $this->assertSoftDeleted('turmas', ['id' => $turma->id]);
+    }
+
+    public function test_contato_do_aluno_e_formatado_nas_listagens(): void
+    {
+        $this->actingAs($this->usuario());
+
+        $turma = $this->criarTurma('Turma Contato');
+
+        $turma->alunos()->create([
+            'nome' => 'Aluno Telefone',
+            'contato' => '11999998888',
+        ]);
+
+        $turma->alunos()->create([
+            'nome' => 'Aluno E-mail',
+            'contato' => 'responsavel@example.com',
+        ]);
+
+        foreach ([route('aluno.index'), route('turma.show', $turma)] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('(11) 9 9999-8888')
+                ->assertSee('responsavel@example.com');
+        }
     }
 
     public function test_crud_de_livros_e_fluxo_completo_de_emprestimo(): void

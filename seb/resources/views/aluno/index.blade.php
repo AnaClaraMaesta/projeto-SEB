@@ -3,15 +3,20 @@
  
     @php
         $ordem = $ordem ?? null;
-        $ordenarPorEmprestimos = $ordenarPorEmprestimos ?? false;
+        $search = $search ?? null;
  
-        $filtrosAtivos = array_filter(request()->only('data_inicio', 'data_fim', 'ordem', 'ordenar', 'turma_id'));
+        $filtrosAtivos = array_filter([
+            'search' => $search,
+            'ordem' => $ordem,
+            'turma_id' => $turmaId ?? null,
+        ], fn ($valor) => filled($valor));
         $proximaOrdem = $ordem === 'desc' ? 'asc' : 'desc';
         $linkOrdem = route('aluno.index', array_merge($filtrosAtivos, ['ordem' => $proximaOrdem]));
         $turmaSelecionada = ($turmaId ?? null)
             ? ($turmasFiltro ?? collect())->firstWhere('id', (int) $turmaId)
             : null;
         $linkLimparTurma = route('aluno.index', collect($filtrosAtivos)->except('turma_id')->all());
+        $linkLimparBusca = route('aluno.index', collect($filtrosAtivos)->except('search')->all());
     @endphp
  
     <div x-data class="bg-[#e6eaf0] text-black min-h-screen p-3 dark:bg-[#24272b] dark:text-white">
@@ -38,66 +43,67 @@
                 </a>
             </div>
  
-            <form method="GET" action="{{ route('aluno.index') }}"
-                x-data="{ aberto: false }"
-                @click.away="aberto = false"
-                class="relative ml-auto">
-                @if ($dataInicio ?? null)
-                    <input type="hidden" name="data_inicio" value="{{ $dataInicio }}">
-                @endif
- 
-                @if ($dataFim ?? null)
-                    <input type="hidden" name="data_fim" value="{{ $dataFim }}">
-                @endif
- 
-                @if ($ordem)
-                    <input type="hidden" name="ordem" value="{{ $ordem }}">
-                @endif
- 
-                @if ($ordenarPorEmprestimos)
-                    <input type="hidden" name="ordenar" value="emprestimos">
-                @endif
- 
-                <button type="button"
-                    @click="aberto = ! aberto"
-                    :aria-expanded="aberto"
-                    aria-haspopup="true"
-                    class="cursor-pointer inline-flex items-center gap-2 text-white bg-[#3D2F2F] hover:bg-[#2F3D3D] px-4 py-2 rounded-md whitespace-nowrap {{ $turmaSelecionada ? 'ring-2 ring-[#3D2F2F]/50 dark:ring-white/40' : '' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                    </svg>
-                    <span class="max-w-[12rem] truncate">
-                        {{ $turmaSelecionada ? 'Turma: '.$turmaSelecionada->nome_turma : 'Filtrar por turma' }}
-                    </span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-white/70 transition-transform" :class="aberto && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
- 
-                <div x-show="aberto" x-cloak x-transition
-                    class="absolute right-0 top-full z-20 mt-1 w-64 rounded-md bg-[#3D2F2F] p-3 shadow-lg">
-                    <label for="filtro-turma-alunos" class="mb-2 block text-xs font-semibold uppercase tracking-wide text-white/70">
-                        Filtrar por turma
-                    </label>
- 
-                    <select id="filtro-turma-alunos" name="turma_id" onchange="this.form.submit()"
-                        class="w-full rounded-md bg-white p-2 text-sm font-medium text-gray-900">
-                        <option value="">Todas as turmas</option>
-                        @foreach ($turmasFiltro as $turma)
-                            <option value="{{ $turma->id }}" @selected((int) $turmaId === $turma->id)>
-                                {{ $turma->nome_turma }}
-                            </option>
-                        @endforeach
-                    </select>
- 
-                    @if ($turmaSelecionada)
-                        <a href="{{ $linkLimparTurma }}"
-                            class="mt-2 block text-center text-xs text-white/80 underline hover:text-white">
-                            Limpar filtro de turma
-                        </a>
+            <div class="ml-auto flex flex-wrap items-center gap-2">
+                <form method="GET" action="{{ route('aluno.index') }}"
+                    x-data="{ aberto: false }"
+                    @click.away="aberto = false"
+                    class="relative">
+                    @if (filled($search))
+                        <input type="hidden" name="search" value="{{ $search }}">
                     @endif
-                </div>
-            </form>
+ 
+                    @if ($ordem)
+                        <input type="hidden" name="ordem" value="{{ $ordem }}">
+                    @endif
+ 
+                    <button type="button"
+                        @click="aberto = ! aberto"
+                        :aria-expanded="aberto"
+                        aria-haspopup="true"
+                        class="cursor-pointer inline-flex items-center gap-2 text-white bg-[#3D2F2F] hover:bg-[#2F3D3D] px-4 py-2 rounded-md whitespace-nowrap {{ $turmaSelecionada ? 'ring-2 ring-[#3D2F2F]/50 dark:ring-white/40' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        <span class="max-w-[12rem] truncate">
+                            {{ $turmaSelecionada ? 'Turma: '.$turmaSelecionada->nome_turma : 'Filtrar por turma' }}
+                        </span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-white/70 transition-transform" :class="aberto && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+ 
+                    <div x-show="aberto" x-cloak x-transition
+                        class="absolute right-0 top-full z-20 mt-1 w-64 rounded-md bg-[#3D2F2F] p-3 shadow-lg">
+                        <label for="filtro-turma-alunos" class="mb-2 block text-xs font-semibold uppercase tracking-wide text-white/70">
+                            Filtrar por turma
+                        </label>
+ 
+                        <select id="filtro-turma-alunos" name="turma_id" onchange="this.form.submit()"
+                            class="w-full rounded-md bg-white p-2 text-sm font-medium text-gray-900">
+                            <option value="">Todas as turmas</option>
+                            @foreach ($turmasFiltro as $turma)
+                                <option value="{{ $turma->id }}" @selected((int) $turmaId === $turma->id)>
+                                    {{ $turma->nome_turma }}
+                                </option>
+                            @endforeach
+                        </select>
+ 
+                        @if ($turmaSelecionada)
+                            <a href="{{ $linkLimparTurma }}"
+                                class="mt-2 block text-center text-xs text-white/80 underline hover:text-white">
+                                Limpar filtro de turma
+                            </a>
+                        @endif
+                    </div>
+                </form>
+ 
+                <x-busca-alunos
+                    :action="route('aluno.index')"
+                    :search="$search"
+                    :ordem="$ordem"
+                    :turma="$turmaId"
+                />
+            </div>
         </div>
  
         @if ($turmaSelecionada)
@@ -107,12 +113,10 @@
             </div>
         @endif
  
-        @if ($ordenarPorEmprestimos)
-            <div class="mx-3 mt-2 rounded-md border-l-4 border-[#3D2F2F] bg-white/70 px-4 py-2 text-sm shadow-sm dark:bg-[#3a3d41]">
-                <p class="font-semibold">Alunos com mais empréstimos devolvidos</p>
-                <p class="text-xs text-gray-600 dark:text-gray-300">
-                    Considera somente empréstimos já devolvidos{{ ($dataInicio ?? null) || ($dataFim ?? null) ? ' no período selecionado' : '' }}.
-                </p>
+        @if (filled($search))
+            <div class="mx-3 mt-2 flex flex-wrap items-center gap-2 rounded-md border-l-4 border-[#3D2F2F] bg-white/70 px-4 py-2 text-sm shadow-sm dark:bg-[#3a3d41]">
+                <span>Mostrando alunos com <strong>"{{ $search }}"</strong> no nome.</span>
+                <a href="{{ $linkLimparBusca }}" class="font-semibold underline hover:no-underline">Limpar busca</a>
             </div>
         @endif
  
@@ -126,23 +130,14 @@
                         <th class="hidden px-4 py-3 lg:table-cell">Turno</th>
                         <th class="px-4 py-3 text-center"
                             aria-sort="{{ $ordem === 'asc' ? 'ascending' : ($ordem === 'desc' ? 'descending' : 'none') }}">
-                            @if ($ordenarPorEmprestimos)
+                            <a href="{{ $linkOrdem }}"
+                                class="inline-flex items-center gap-1 hover:underline"
+                                title="Ordenar por empréstimos ({{ $proximaOrdem === 'asc' ? 'crescente' : 'decrescente' }})">
                                 Empréstimos
-                            @else
-                                <a href="{{ $linkOrdem }}"
-                                    class="inline-flex items-center gap-1 hover:underline"
-                                    title="Ordenar por empréstimos ({{ $proximaOrdem === 'asc' ? 'crescente' : 'decrescente' }})">
-                                    Empréstimos
-                                    <span aria-hidden="true">{{ $ordem === 'asc' ? '↑' : ($ordem === 'desc' ? '↓' : '↕') }}</span>
-                                </a>
-                            @endif
+                                <span aria-hidden="true">{{ $ordem === 'asc' ? '↑' : ($ordem === 'desc' ? '↓' : '↕') }}</span>
+                            </a>
                         </th>
                         <th class="hidden px-4 py-3 text-center md:table-cell">Devoluções</th>
-                        @if ($ordenarPorEmprestimos)
-                            <th class="px-4 py-3 text-center">
-                                {{ ($dataInicio ?? null) || ($dataFim ?? null) ? 'Devolvidos no período' : 'Devolvidos (histórico)' }}
-                            </th>
-                        @endif
                         <th class="px-4 py-3 text-center">Status</th>
                         <th class="px-4 py-3 text-center">Ações</th>
                     </tr>
@@ -152,14 +147,11 @@
                     @forelse($alunos as $aluno)
                     <tr class="bg-white dark:bg-[#3a3d41] hover:bg-[#e6eaf0] dark:hover:bg-[#52565b]">
                         <td class="px-4 py-3 font-medium">{{ $aluno->nome }}</td>
-                        <td class="hidden px-4 py-3 font-medium md:table-cell">{{ $aluno->contato }}</td>
+                        <td class="hidden px-4 py-3 font-medium md:table-cell">{{ $aluno->contato_formatado }}</td>
                         <td class="hidden px-4 py-3 font-medium sm:table-cell">{{ $aluno->turma?->nome_turma ?? '-' }}</td>
                         <td class="hidden px-4 py-3 font-medium lg:table-cell">{{ $aluno->turma?->turno_turma ?? '-' }}</td>
-                        <td class="px-4 py-3 text-center">{{ $ordenarPorEmprestimos ? $aluno->emprestimos_total : $aluno->emprestimos_periodo }}</td>
+                        <td class="px-4 py-3 text-center">{{ $aluno->emprestimos_total }}</td>
                         <td class="hidden px-4 py-3 text-center md:table-cell">{{ $aluno->devolucoes_total }}</td>
-                        @if ($ordenarPorEmprestimos)
-                            <td class="px-4 py-3 text-center font-semibold">{{ $aluno->emprestimos_periodo }}</td>
-                        @endif
                         <td class="px-4 py-3 text-center">
                             @if ($aluno->statusLabel === 'Atrasado')
                                 <span class="inline-block rounded-full bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/40 px-3 py-0.5 text-xs font-medium">Atrasado</span>
@@ -208,7 +200,7 @@
                     </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $ordenarPorEmprestimos ? 9 : 8 }}">
+                            <td colspan="8">
                                 <div class="flex flex-col items-center justify-center text-center py-16">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="size-16 mb-3 text-gray-400 dark:text-gray-500" viewBox="0 0 16 16">
                                         <path d="M0 2a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1v7.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 1 12.5V5a1 1 0 0 1-1-1zm2 3v7.5A1.5 1.5 0 0 0 3.5 14h9a1.5 1.5 0 0 0 1.5-1.5V5H2zm13-3H1V2h14v1z"/>

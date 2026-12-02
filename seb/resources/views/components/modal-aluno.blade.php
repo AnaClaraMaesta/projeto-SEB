@@ -14,7 +14,7 @@
     turmaErro: '',
     toast: null,
     toastTimeout: null,
-    novaTurma: { nome_turma: '', turno_turma: '', ano_turma: '' },
+    novaTurma: { nome_turma: '', turno_turma: '', ano_turma: '', cor: '' },
  
     abrir(tipoModal, dados = {}) {
         this.modal = tipoModal;
@@ -26,7 +26,7 @@
  
         if (tipoModal === 'add') {
             this.turmaId = dados.turma != null ? String(dados.turma) : '';
-            this.novaTurma = { nome_turma: '', turno_turma: '', ano_turma: '' };
+            this.novaTurma = { nome_turma: '', turno_turma: '', ano_turma: '', cor: '' };
         } else {
             this.turmaId = dados.turma != null ? String(dados.turma) : this.turmaId;
         }
@@ -95,6 +95,7 @@
             nome_turma: (this.novaTurma.nome_turma ?? '').trim(),
             turno_turma: this.novaTurma.turno_turma,
             ano_turma: this.novaTurma.ano_turma,
+            cor: this.novaTurma.cor || null,
         };
  
         if (!dados.nome_turma || !dados.turno_turma || !dados.ano_turma) {
@@ -131,7 +132,7 @@
             this.turmas.push(turma);
             this.turmas.sort((a, b) => a.nome_turma.localeCompare(b.nome_turma));
             this.turmaId = String(turma.id);
-            this.novaTurma = { nome_turma: '', turno_turma: '', ano_turma: '' };
+            this.novaTurma = { nome_turma: '', turno_turma: '', ano_turma: '', cor: '' };
             this.mostrarNovaTurma = false;
             this.exibirToast('Turma criada com sucesso!');
         } catch (erro) {
