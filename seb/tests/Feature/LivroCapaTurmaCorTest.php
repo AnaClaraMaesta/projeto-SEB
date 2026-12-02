@@ -129,6 +129,20 @@ class LivroCapaTurmaCorTest extends TestCase
             ->assertSee('background-color: #2F3D3D', false);
     }
 
+    public function test_turma_criada_pelo_modal_de_aluno_aceita_cor(): void
+    {
+        $this->usuario();
+
+        $this->postJson('/turmas', $this->dadosTurma(['cor' => '#2F3D3D']))
+            ->assertCreated()
+            ->assertJsonPath('cor', '#2F3D3D');
+
+        $this->assertDatabaseHas('turmas', [
+            'nome_turma' => 'Turma Colorida',
+            'cor' => '#2F3D3D',
+        ]);
+    }
+
     public function test_turma_sem_cor_usa_o_padrao_do_tema(): void
     {
         $this->usuario();

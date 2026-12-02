@@ -98,7 +98,6 @@
                 </p>
             </div>
  
-            {{-- Rodapé: deixa o clique passar para o link, exceto nos botões --}}
             <div class="pointer-events-none relative z-10 flex justify-end p-4">
  
                 {{-- editar --}}

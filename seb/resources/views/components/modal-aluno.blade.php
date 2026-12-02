@@ -206,6 +206,24 @@
                                 <option value="fundamentalii" class="text-black">Fundamental II</option>
                                 <option value="em" class="text-black">Ensino Médio</option>
                             </select>
+
+                            <div class="flex flex-wrap items-center gap-2 sm:col-span-3">
+                                <label for="cor_nova_turma" class="text-sm font-semibold">Cor da turma:</label>
+
+                                <input type="color" id="cor_nova_turma"
+                                    :value="novaTurma.cor || '#3D2F2F'"
+                                    @input="novaTurma.cor = $event.target.value"
+                                    class="h-9 w-14 cursor-pointer rounded-md border border-white/20 bg-white/10 p-1">
+
+                                <button type="button"
+                                    @click="novaTurma.cor = ''"
+                                    class="rounded-md px-3 py-1.5 text-sm bg-white/10 hover:bg-white/20"
+                                    :class="novaTurma.cor === '' ? 'ring-1 ring-white/60' : ''">
+                                    Padrão
+                                </button>
+
+                                <span class="text-xs text-white/50">Sem cor, usa o padrão do tema claro/escuro.</span>
+                            </div>
                         </div>
  
                         <p x-show="turmaErro" x-text="turmaErro" class="text-red-400 text-xs mt-2"></p>
