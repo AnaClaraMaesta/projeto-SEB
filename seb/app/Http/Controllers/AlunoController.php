@@ -64,14 +64,14 @@ class AlunoController extends Controller
 
         if ($aluno->emprestimo()->whereNull('data_devolucao')->exists()) {
             return redirect()
-                ->route('turma.show', $turma)
+                ->back(302, [], route('aluno.index'))
                 ->with('error', 'Este aluno possui empréstimo em aberto e não pode ser excluído.');
         }
 
         $aluno->delete();
 
         return redirect()
-            ->route('turma.show', $turma)
+            ->back(302, [], route('aluno.index'))
             ->with('success', 'Aluno removido!');
     }
 

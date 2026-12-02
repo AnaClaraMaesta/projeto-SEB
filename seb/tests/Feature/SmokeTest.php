@@ -158,8 +158,9 @@ class SmokeTest extends TestCase
         $this->assertSame(1, $livro->fresh()->estoque);
 
         // O aluno com empréstimo em aberto não pode ser excluído.
-        $this->delete(route('aluno.destroy', [$turma, $aluno]))
-            ->assertRedirect(route('turma.show', $turma))
+        $this->from(route('aluno.index'))
+            ->delete(route('aluno.destroy', [$turma, $aluno]))
+            ->assertRedirect(route('aluno.index'))
             ->assertSessionHas('error');
 
         // O livro com empréstimo ativo também não pode ser removido.

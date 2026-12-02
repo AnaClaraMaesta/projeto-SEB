@@ -149,11 +149,10 @@ class LivroController extends Controller
         $barcode = Barcode::code128Svg((string) $livro->codigo);
 
         $pdf = Pdf::loadView('livro.codigo-barras', compact('livro', 'barcode'));
-        $pdf->setPaper('a4', 'portrait');
+        $pdf->setPaper('60mm 30mm', 'portrait');
 
         $arquivo = 'codigo_barras_livro_'.$livro->id.'.pdf';
 
-        // Listagem: abre para impressão. Pós-cadastro: baixa o arquivo.
         return $request->boolean('download')
             ? $pdf->download($arquivo)
             : $pdf->stream($arquivo);

@@ -28,7 +28,7 @@ class UsuarioPerfilTest extends TestCase
         return $user;
     }
 
-    public function test_edicao_de_usuario_mostra_a_quantidade_de_turmas_criadas(): void
+    public function test_edicao_de_usuario_nao_exibe_a_quantidade_de_turmas_criadas(): void
     {
         $user = $this->usuario();
 
@@ -46,18 +46,9 @@ class UsuarioPerfilTest extends TestCase
 
         $this->get(route('usuarios.edit', $user->id))
             ->assertOk()
-            ->assertViewHas('turmas', fn ($turmas) => $turmas->count() === 2)
-            ->assertSee('2 turmas criadas');
-    }
-
-    public function test_edicao_de_usuario_sem_turmas_mostra_zero(): void
-    {
-        $user = $this->usuario();
-
-        $this->get(route('usuarios.edit', $user->id))
-            ->assertOk()
-            ->assertViewHas('turmas', fn ($turmas) => $turmas->isEmpty())
-            ->assertSee('0 turmas criadas');
+            ->assertViewMissing('turmas')
+            ->assertDontSee('turma criada')
+            ->assertDontSee('turmas criadas');
     }
 
     public function test_usuario_nao_pode_editar_o_perfil_de_outro(): void

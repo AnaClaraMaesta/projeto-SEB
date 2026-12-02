@@ -186,8 +186,9 @@ class ValidacaoFuncionalidadesTest extends TestCase
             'nome' => 'Aluno Validação Editado',
         ]);
 
-        $this->delete(route('aluno.destroy', [$turma, $aluno]))
-            ->assertRedirect(route('turma.show', $turma));
+        $this->from(route('aluno.index'))
+            ->delete(route('aluno.destroy', [$turma, $aluno]))
+            ->assertRedirect(route('aluno.index'));
 
         $this->assertSoftDeleted('alunos', ['id' => $aluno->id]);
 

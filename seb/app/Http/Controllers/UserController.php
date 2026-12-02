@@ -52,7 +52,6 @@ class UserController extends Controller
 
         return view('usuario.edit', [
             'user' => $user,
-            'turmas' => $user->turmas()->orderBy('nome_turma')->get(),
             'possuiEmprestimoAtivo' => $this->possuiEmprestimoAtivo($user),
         ]);
     }

@@ -1,23 +1,6 @@
 @extends('layouts.app')
 @section('edit-user')
  
-@php
-    $turnos = [
-        'manha' => 'Manhã',
-        'tarde' => 'Tarde',
-        'noite' => 'Noite',
-        'integral' => 'Integral',
-    ];
- 
-    $niveis = [
-        'fundamentali' => 'Fundamental I',
-        'fundamentalii' => 'Fundamental II',
-        'em' => 'Ensino Médio',
-    ];
- 
-    $turmasPerfil = collect($turmas ?? $turmasNav ?? []);
-@endphp
- 
 <div class="flex min-h-screen w-full">
     @include('layouts.navBar')
  
@@ -69,10 +52,6 @@
                             <p class="mt-1 break-all text-sm text-gray-500 dark:text-gray-400">{{ $user->email }}</p>
  
                             <div class="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
-                                <span class="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:border-gray-500 dark:bg-[#24272b] dark:text-gray-300">
-                                    {{ $turmasPerfil->count() }} {{ $turmasPerfil->count() === 1 ? 'turma criada' : 'turmas criadas' }}
-                                </span>
- 
                                 @if ($user->created_at)
                                     <span class="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700 dark:border-gray-500 dark:bg-[#24272b] dark:text-gray-300">
                                         Membro desde {{ $user->created_at->format('m/Y') }}

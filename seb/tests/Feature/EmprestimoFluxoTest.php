@@ -249,7 +249,7 @@ class EmprestimoFluxoTest extends TestCase
         $this->put(route('emprestimo.devolver', $emprestimo))->assertRedirect();
 
         $this->delete(route('aluno.destroy', [$turma, $aluno]))
-            ->assertRedirect(route('turma.show', $turma));
+            ->assertRedirect(route('aluno.index'));
 
         $this->assertSoftDeleted('alunos', ['id' => $aluno->id]);
 
